@@ -23,8 +23,12 @@ export default function RootLayout({
       <body className={`${mulish.className} antialiased`}>
         <ClerkProvider>
           <div className="flex h-full flex-col overflow-hidden">
-            <div className="min-h-0 flex-1">
-              <div className="h-full">{children}</div>
+            {/* Área das páginas: container flex que ocupa só o espaço acima do
+                rodapé. As telas dependem de estar DIRETO dentro de um flex para
+                encolher e rolar por dentro; telas sem rolagem própria (ex.:
+                Assinatura) rolam aqui, sem passar por cima do rodapé. */}
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+              {children}
             </div>
             <Footer />
           </div>

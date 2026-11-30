@@ -34,7 +34,7 @@ const TransactionsPagination = ({
   const fim = Math.min(pagina * porPagina, total);
 
   return (
-    <div className="sticky bottom-0 z-10 -mx-6 -mb-6 flex shrink-0 flex-col items-center justify-between gap-3 border-t bg-background px-6 py-3 sm:flex-row">
+    <div className="flex shrink-0 flex-col items-center justify-between gap-3 border-t bg-background px-6 py-3 sm:flex-row">
       <p className="text-sm text-muted-foreground">
         {total === 0
           ? "Nenhuma operação encontrada"
