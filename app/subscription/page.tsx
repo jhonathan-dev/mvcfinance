@@ -6,6 +6,9 @@ import { CheckIcon, XIcon } from "lucide-react";
 import AcquirePlanButton from "./_components/acquire-plan-button";
 import { Badge } from "../_components/ui/badge";
 import { getCurrentMonthTransactions } from "../_data/get-current-month-transaction";
+import { LIMITE_CURSOS_FREE } from "../_data/get-acesso-cursos";
+
+type Beneficio = { texto: string; incluso: boolean };
 
 const SubscriptionPage = async () => {
   const { userId } = await auth();
@@ -15,6 +18,45 @@ const SubscriptionPage = async () => {
   const user = await clerkClient().users.getUser(userId);
   const currentMonthTransactions = await getCurrentMonthTransactions();
   const hasPremiumPlan = user.publicMetadata.subscriptionPlan == "premium";
+
+  // Tópicos de cada plano. Conferem com as regras reais do sistema:
+  // limite de 10 operações/mês, relatório de IA (só premium) e cursos (o plano
+  // gratuito acessa só os primeiros da trilha — LIMITE_CURSOS_FREE).
+  const beneficiosBasico: Beneficio[] = [
+    {
+      texto: `Apenas 10 transações por mês (${currentMonthTransactions}/10)`,
+      incluso: true,
+    },
+    { texto: "Relatório financeiro em PDF", incluso: true },
+    {
+      texto: `Acesso aos ${LIMITE_CURSOS_FREE} primeiros cursos de educação financeira`,
+      incluso: true,
+    },
+    { texto: "Relatórios de IA", incluso: false },
+    { texto: "Todos os cursos da trilha de aprendizagem", incluso: false },
+  ];
+  const beneficiosPremium: Beneficio[] = [
+    { texto: "Transações ilimitadas", incluso: true },
+    { texto: "Relatório financeiro em PDF", incluso: true },
+    {
+      texto: "Acesso a todos os cursos da trilha de aprendizagem",
+      incluso: true,
+    },
+    { texto: "Relatórios de IA", incluso: true },
+  ];
+
+  const renderBeneficios = (beneficios: Beneficio[]) =>
+    beneficios.map((beneficio) => (
+      <div key={beneficio.texto} className="flex items-center gap-2">
+        {beneficio.incluso ? (
+          <CheckIcon className="shrink-0 text-primary" />
+        ) : (
+          <XIcon className="shrink-0" />
+        )}
+        <p>{beneficio.texto}</p>
+      </div>
+    ));
+
   return (
     <>
       <Navbar />
@@ -34,16 +76,7 @@ const SubscriptionPage = async () => {
               </div>
             </CardHeader>
             <CardContent className="space-y-6 py-8">
-              <div className="flex items-center gap-2">
-                <CheckIcon className="text-primary" />
-                <p>
-                  Apenas 10 transações por mês ({currentMonthTransactions}/10)
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <XIcon />
-                <p>Relatórios de IA</p>
-              </div>
+              {renderBeneficios(beneficiosBasico)}
             </CardContent>
           </Card>
 
@@ -64,14 +97,7 @@ const SubscriptionPage = async () => {
               </div>
             </CardHeader>
             <CardContent className="space-y-6 py-8">
-              <div className="flex items-center gap-2">
-                <CheckIcon className="text-primary" />
-                <p>Transações ilimitadas</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckIcon className="text-primary" />
-                <p>Relatórios de IA</p>
-              </div>
+              {renderBeneficios(beneficiosPremium)}
               <AcquirePlanButton />
             </CardContent>
           </Card>
